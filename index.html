@@ -1,21 +1,623 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculator Panel</title>
+    <title>CLT Floor Panel — Properties Calculator</title>
 
-    <!-- CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --wood-dark:  #3d2b1f;
+            --wood-mid:   #8b5e3c;
+            --wood-light: #c9a87c;
+            --accent:     #e8a045;
+            --bg:         #0f1117;
+            --surface:    #1a1e2a;
+            --surface2:   #222736;
+            --border:     #2e3347;
+            --text:       #e2e8f0;
+            --text-muted: #8892a4;
+            --green:      #34d399;
+            --red:        #f87171;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ── Header ─────────────────────────────────────────── */
+        .calc-header {
+            background: linear-gradient(135deg, var(--wood-dark) 0%, #1a120d 100%);
+            border-bottom: 2px solid var(--accent);
+            padding: 2rem 0 1.5rem;
+        }
+        .calc-header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #fff;
+        }
+        .calc-header .subtitle {
+            color: var(--wood-light);
+            font-size: 0.875rem;
+            font-weight: 400;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .badge-method {
+            background: var(--accent);
+            color: var(--wood-dark);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            padding: 0.25em 0.65em;
+            border-radius: 4px;
+            vertical-align: middle;
+        }
+
+        /* ── Cards ──────────────────────────────────────────── */
+        .calc-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .calc-card-header {
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+            padding: 0.85rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .calc-card-header .icon {
+            width: 28px;
+            height: 28px;
+            background: var(--accent);
+            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            font-size: 0.8rem;
+            color: var(--wood-dark);
+        }
+        .calc-card-header h2 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text);
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .calc-card-body { padding: 1.25rem; }
+
+        /* ── Form controls ──────────────────────────────────── */
+        .form-label {
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.35rem;
+        }
+        .form-control, .form-select {
+            background: var(--surface2) !important;
+            border: 1px solid var(--border) !important;
+            color: var(--text) !important;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent) !important;
+            box-shadow: 0 0 0 3px rgba(232,160,69,0.15) !important;
+        }
+        .form-control::placeholder { color: var(--text-muted); }
+        .form-select option { background: var(--surface2); }
+
+        /* Method toggle */
+        .method-toggle {
+            display: flex;
+            gap: 0;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px;
+        }
+        .method-toggle label {
+            flex: 1;
+            text-align: center;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 7px;
+            color: var(--text-muted);
+            transition: all 0.2s;
+            user-select: none;
+        }
+        .method-toggle input[type=radio] { display: none; }
+        .method-toggle input[type=radio]:checked + label {
+            background: var(--accent);
+            color: var(--wood-dark);
+        }
+
+        /* ── Layer visualiser ───────────────────────────────── */
+        .layup-visual {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            margin: 0.75rem 0;
+        }
+        .layer-bar {
+            display: flex;
+            align-items: center;
+            border-radius: 5px;
+            height: 32px;
+            padding: 0 0.75rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--wood-dark);
+            transition: height 0.3s;
+        }
+        .layer-bar.long {
+            background: linear-gradient(90deg, #c9a87c 0%, #e0c89a 50%, #c9a87c 100%);
+        }
+        .layer-bar.cross {
+            background: linear-gradient(0deg, #a8865c 0%, #c9a87c 50%, #a8865c 100%);
+        }
+
+        /* ── Layer table ────────────────────────────────────── */
+        .table-dark-custom {
+            --bs-table-bg: transparent;
+            --bs-table-striped-bg: rgba(255,255,255,0.03);
+            --bs-table-border-color: var(--border);
+            color: var(--text);
+            font-size: 0.8rem;
+        }
+        .table-dark-custom thead th {
+            background: var(--surface2);
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-color: var(--border);
+            padding: 0.6rem 0.75rem;
+        }
+        .table-dark-custom td {
+            border-color: var(--border);
+            padding: 0.5rem 0.75rem;
+            vertical-align: middle;
+        }
+        .table-dark-custom .layer-thickness,
+        .table-dark-custom .layer-orientation {
+            min-width: 80px;
+        }
+
+        /* ── Buttons ────────────────────────────────────────── */
+        .btn-calc {
+            background: linear-gradient(135deg, var(--accent), #d4882a);
+            border: none;
+            color: var(--wood-dark);
+            font-weight: 700;
+            font-size: 0.875rem;
+            letter-spacing: 0.04em;
+            padding: 0.7rem 2rem;
+            border-radius: 10px;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+        .btn-calc:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-calc:active { transform: translateY(0); }
+
+        /* ── Output cards ───────────────────────────────────── */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .stat-tile {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+        }
+        .stat-tile .stat-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 0.3rem;
+        }
+        .stat-tile .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+        .stat-tile .stat-sub {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        /* Summary pills */
+        .summary-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .summary-pill strong { color: var(--text); }
+
+        /* Error box */
+        #errorBox {
+            background: rgba(248, 113, 113, 0.12);
+            border: 1px solid var(--red);
+            color: var(--red);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        /* Gamma list */
+        .list-group-item {
+            background: var(--surface2) !important;
+            border-color: var(--border) !important;
+            color: var(--text) !important;
+            font-size: 0.85rem;
+        }
+
+        /* Scrollable table wrapper */
+        .table-scroll { overflow-x: auto; }
+
+        /* Divider */
+        .section-divider {
+            border-color: var(--border);
+            margin: 1.5rem 0;
+        }
+
+        /* Symmetric badge */
+        .sym-yes { color: var(--green); }
+        .sym-no  { color: var(--red); }
+
+        @media (max-width: 768px) {
+            .stat-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
 </head>
 <body>
-    <div class="container py-4">
-        <h1 class="mb-4">Calculator Panel</h1>
-        <!-- Write Input On Here -->
-    </div>
 
-    <!-- Script -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="calculator.js"></script>
+<!-- ═══════════════════════════ HEADER ══════════════════════════════════════ -->
+<div class="calc-header">
+    <div class="container">
+        <div class="subtitle mb-1">Structural Engineering Tool</div>
+        <h1>CLT Floor Panel <span class="badge-method ms-2">PROPERTIES</span></h1>
+        <div class="text-muted mt-1" style="font-size:0.8rem;">
+            Shear Analogy Method (3–9 layers) &amp; Gamma Method (3 or 5 layers)
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════ MAIN ════════════════════════════════════════ -->
+<div class="container py-4">
+    <div class="row g-4">
+
+        <!-- ══════════════ INPUT PANEL ══════════════════════════════════════ -->
+        <div class="col-lg-5">
+            <div class="calc-card mb-4">
+                <div class="calc-card-header">
+                    <div class="icon">⚙</div>
+                    <h2>Panel Input</h2>
+                </div>
+                <div class="calc-card-body">
+
+                    <!-- Analytical Method -->
+                    <div class="mb-4">
+                        <div class="form-label mb-2">Analytical Method</div>
+                        <div class="method-toggle">
+                            <input type="radio" id="m-shear" name="method" value="shear" checked
+                                   onchange="switchMethod('shear')">
+                            <label for="m-shear">Shear Analogy</label>
+                            <input type="radio" id="m-gamma" name="method" value="gamma"
+                                   onchange="switchMethod('gamma')">
+                            <label for="m-gamma">Gamma (γ)</label>
+                        </div>
+                        <!-- hidden select for JS compat -->
+                        <select id="method" style="display:none">
+                            <option value="shear">Shear Analogy</option>
+                            <option value="gamma">Gamma</option>
+                        </select>
+                    </div>
+
+                    <!-- Grid: Grade / Layers / Thickness / bEff -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Grade</label>
+                            <select id="grade" class="form-select"></select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Total Layers</label>
+                            <select id="totalLayers" class="form-select">
+                                <option value="3">3</option>
+                                <option value="5" selected>5</option>
+                                <option value="7">7</option>
+                                <option value="9">9</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Thickness Each Layer (mm)</label>
+                            <input type="number" id="thicknessEachLayer" class="form-control"
+                                   value="35" min="1" step="1">
+                        </div>
+
+                        <!-- Shear-only: bEff -->
+                        <div class="col-6" id="shearInputs">
+                            <label class="form-label">b<sub>eff</sub> (mm)</label>
+                            <input type="number" id="bEff" class="form-control"
+                                   value="1000" min="1" step="1">
+                        </div>
+
+                        <!-- Gamma-only: bEff + span -->
+                        <div id="gammaInputs" style="display:none" class="col-12">
+                            <div class="row g-3">
+                                <div class="col-6">
+                                    <label class="form-label">b<sub>eff</sub> (mm)</label>
+                                    <input type="number" id="bEffGamma" class="form-control"
+                                           value="1000" min="1" step="1"
+                                           oninput="document.getElementById('bEff').value=this.value">
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Design Span (m)</label>
+                                    <input type="number" id="gammaSpan" class="form-control"
+                                           value="5" min="0.1" step="0.1">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- Layer stack table -->
+                    <div class="form-label mb-2">Layer Stack (Top → Bottom)</div>
+                    <div class="table-scroll">
+                        <table class="table table-dark-custom mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Layer</th>
+                                    <th>Thickness (mm)</th>
+                                    <th>Orientation</th>
+                                </tr>
+                            </thead>
+                            <tbody id="layerTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <hr class="section-divider">
+
+                    <!-- CLT Layup visual -->
+                    <div class="form-label">Layup Preview</div>
+                    <div id="layupVisual" class="layup-visual"></div>
+
+                    <hr class="section-divider">
+
+                    <div id="errorBox"></div>
+
+                    <button class="btn btn-calc w-100" id="btnCalculate">
+                        Calculate Panel Properties
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════ OUTPUT PANEL ═════════════════════════════════════ -->
+        <div class="col-lg-7">
+
+            <!-- Common output (always shown after calc) -->
+            <div id="commonOutput" style="display:none">
+                <div class="calc-card mb-4">
+                    <div class="calc-card-header">
+                        <div class="icon">📋</div>
+                        <h2>Panel Summary</h2>
+                    </div>
+                    <div class="calc-card-body">
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <div class="summary-pill">
+                                <span>Layup:</span><strong id="outLayupName">—</strong>
+                            </div>
+                            <div class="summary-pill">
+                                <span>Orientation:</span><strong id="outOrientation">—</strong>
+                            </div>
+                            <div class="summary-pill">
+                                <span>Thickness:</span><strong id="outTotalThickness">—</strong>
+                            </div>
+                            <div class="summary-pill">
+                                <span>b<sub>eff</sub>:</span><strong id="outBeff">—</strong>
+                            </div>
+                            <div class="summary-pill">
+                                <span>Symmetric:</span>
+                                <strong id="outSymmetric">—</strong>
+                            </div>
+                        </div>
+
+                        <!-- EI / section modulus -->
+                        <div class="stat-grid">
+                            <div class="stat-tile">
+                                <div class="stat-label">Bending Stiffness EI</div>
+                                <div class="stat-value" id="outEI">—</div>
+                                <div class="stat-sub">Effective for panel width b<sub>eff</sub></div>
+                            </div>
+                            <div class="stat-tile">
+                                <div class="stat-label">EI per metre</div>
+                                <div class="stat-value" id="outEIpm">—</div>
+                                <div class="stat-sub">Per 1 m width</div>
+                            </div>
+                            <div class="stat-tile">
+                                <div class="stat-label">Section Modulus W<sub>top</sub></div>
+                                <div class="stat-value" id="outWtop">—</div>
+                                <div class="stat-sub">Top extreme fibre</div>
+                            </div>
+                            <div class="stat-tile">
+                                <div class="stat-label">Section Modulus W<sub>bot</sub></div>
+                                <div class="stat-value" id="outWbot">—</div>
+                                <div class="stat-sub">Bottom extreme fibre</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Per-layer breakdown -->
+                <div class="calc-card mb-4">
+                    <div class="calc-card-header">
+                        <div class="icon">📐</div>
+                        <h2>Layer-by-Layer Breakdown</h2>
+                    </div>
+                    <div class="calc-card-body p-0">
+                        <div class="table-scroll">
+                            <table class="table table-dark-custom table-striped mb-0">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center">Layer</th>
+                                        <th class="text-end">t (mm)</th>
+                                        <th class="text-center">Orient.</th>
+                                        <th class="text-end">E (MPa)</th>
+                                        <th class="text-end">z<sub>mid</sub> (mm)</th>
+                                        <th class="text-end">EI<sub>self</sub> (×10⁹)</th>
+                                        <th class="text-end">EI<sub>Steiner</sub> (×10⁹)</th>
+                                        <th class="text-end">EI<sub>total</sub> (×10⁹)</th>
+                                        <th class="text-end" id="thGamma">γ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="resultLayerBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shear Analogy specific output -->
+            <div id="shearOutput" style="display:none">
+                <div class="calc-card mb-4">
+                    <div class="calc-card-header">
+                        <div class="icon">✂</div>
+                        <h2>Shear Stiffness (Shear Analogy)</h2>
+                    </div>
+                    <div class="calc-card-body">
+                        <div class="stat-grid">
+                            <div class="stat-tile">
+                                <div class="stat-label">Shear Stiffness GA</div>
+                                <div class="stat-value" id="outGA">—</div>
+                                <div class="stat-sub">Cross-layer contribution</div>
+                            </div>
+                            <div class="stat-tile">
+                                <div class="stat-label">GA per metre</div>
+                                <div class="stat-value" id="outGApm">—</div>
+                                <div class="stat-sub">Per 1 m width</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gamma specific output -->
+            <div id="gammaOutput" style="display:none">
+                <div class="calc-card mb-4">
+                    <div class="calc-card-header">
+                        <div class="icon">γ</div>
+                        <h2>Gamma (γ) Coefficients</h2>
+                    </div>
+                    <div class="calc-card-body">
+                        <p class="text-muted small mb-3">
+                            γ = 1 for outer longitudinal layers (EN 16351),
+                            γ = 0 for cross layers,
+                            γ = 1 for centre longitudinal layer (5-layer only).
+                        </p>
+                        <ul class="list-group list-group-flush" id="outGammaList"></ul>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /col -->
+    </div><!-- /row -->
+</div><!-- /container -->
+
+<!-- ═══════════════════════════ SCRIPTS ═════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Types -->
+<script src="type/material-grade-type.js"></script>
+<script src="type/clt-layer-type.js"></script>
+<script src="type/clt-layup-type.js"></script>
+<script src="type/clt-layer-properties-type.js"></script>
+<script src="type/panel-properties-type.js"></script>
+
+<!-- Calculation -->
+<script src="calculation/panel-properties.js"></script>
+
+<!-- UI Controller -->
+<script src="calculator.js"></script>
+
+<!-- Live layup preview -->
+<script>
+(function () {
+    function updatePreview() {
+        const visual  = document.getElementById('layupVisual');
+        const inputs  = document.querySelectorAll('.layer-orientation');
+        const thick   = document.querySelectorAll('.layer-thickness');
+        if (!inputs.length) { visual.innerHTML = ''; return; }
+
+        // total thickness for proportional heights
+        let total = 0;
+        thick.forEach(t => total += parseFloat(t.value) || 35);
+        const maxH = 160; // px
+
+        visual.innerHTML = '';
+        inputs.forEach((sel, i) => {
+            const ori  = parseInt(sel.value);
+            const t    = parseFloat(thick[i].value) || 35;
+            const h    = Math.max(20, (t / total) * maxH);
+            const cls  = ori === 0 ? 'long' : 'cross';
+            const lbl  = ori === 0 ? `Layer ${i+1}  0° →` : `Layer ${i+1}  90° ↑`;
+            const bar  = document.createElement('div');
+            bar.className = `layer-bar ${cls}`;
+            bar.style.height = h + 'px';
+            bar.innerHTML = `<span>${lbl}</span><span class="ms-auto">${t} mm</span>`;
+            visual.appendChild(bar);
+        });
+    }
+
+    // Observe table body changes
+    const observer = new MutationObserver(updatePreview);
+    document.addEventListener('DOMContentLoaded', () => {
+        observer.observe(document.getElementById('layerTableBody'), { childList: true, subtree: true });
+        document.getElementById('layerTableBody').addEventListener('change', updatePreview);
+        document.getElementById('thicknessEachLayer').addEventListener('input', updatePreview);
+    });
+})();
+</script>
+
+<!-- Method radio sync to hidden select -->
+<script>
+document.querySelectorAll('.method-toggle input[type=radio]').forEach(r => {
+    r.addEventListener('change', () => {
+        document.getElementById('method').value = r.value;
+    });
+});
+</script>
+
 </body>
 </html>
