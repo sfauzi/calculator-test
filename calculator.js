@@ -91,7 +91,7 @@ function buildLayerTable(n, defaultThickness) {
         const orientation = (i % 2 === 1) ? 0 : 90; // 0° for odd layers
         const row = document.createElement('tr');
         row.innerHTML = `
-            <td class="text-center align-middle fw-semibold">Layer ${i}</td>
+            <td class="text-center align-middle fw-semibold text-white">Layer ${i}</td>
             <td>
                 <input type="number" class="form-control form-control-sm layer-thickness"
                        value="${defaultThickness}" min="1" step="1"
@@ -193,14 +193,14 @@ function renderLayerTable(props) {
             : '';
         tbody.innerHTML += `
         <tr>
-            <td class="text-center fw-semibold">Layer ${lp.layerIndex}</td>
-            <td class="text-end">${lp.thickness}</td>
-            <td class="text-center">${lp.orientation}°</td>
-            <td class="text-end">${fmt(lp.E, 0)}</td>
-            <td class="text-end">${fmt(lp.zMid, 2)}</td>
-            <td class="text-end">${fmt(lp.EI_self / 1e9, 4)}</td>
-            <td class="text-end">${fmt(lp.EI_steiner / 1e9, 4)}</td>
-            <td class="text-end fw-semibold">${fmt(lp.EI_total / 1e9, 4)}</td>
+            <td class="text-center fw-semibold text-white">Layer ${lp.layerIndex}</td>
+            <td class="text-end text-white">${lp.thickness}</td>
+            <td class="text-center text-white">${lp.orientation}°</td>
+            <td class="text-end text-white">${fmt(lp.E, 0)}</td>
+            <td class="text-end text-white">${fmt(lp.zMid, 2)}</td>
+            <td class="text-end text-white">${fmt(lp.EI_self / 1e9, 4)}</td>
+            <td class="text-end text-white">${fmt(lp.EI_steiner / 1e9, 4)}</td>
+            <td class="text-end fw-semibold text-white">${fmt(lp.EI_total / 1e9, 4)}</td>
             ${gammaCell}
         </tr>`;
     });

@@ -294,6 +294,10 @@
         .sym-yes { color: var(--green); }
         .sym-no  { color: var(--red); }
 
+        .text-light {
+           color: var(--text) !important; 
+        }
+
         @media (max-width: 768px) {
             .stat-grid { grid-template-columns: 1fr 1fr; }
         }
@@ -541,7 +545,7 @@
                         <h2>Gamma (γ) Coefficients</h2>
                     </div>
                     <div class="calc-card-body">
-                        <p class="text-muted small mb-3">
+                        <p class="text-light small mb-3">
                             γ = 1 for outer longitudinal layers (EN 16351),
                             γ = 0 for cross layers,
                             γ = 1 for centre longitudinal layer (5-layer only).
