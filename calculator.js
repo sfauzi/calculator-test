@@ -189,7 +189,7 @@ function renderLayerTable(props) {
     tbody.innerHTML = '';
     props.layers.forEach(lp => {
         const gammaCell = lp.gamma != null
-            ? `<td class="text-end">${fmt(lp.gamma, 4)}</td>`
+            ? `<td class="text-end text-white">${fmt(lp.gamma, 4)}</td>`
             : '';
         tbody.innerHTML += `
         <tr>
